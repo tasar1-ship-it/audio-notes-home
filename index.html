@@ -30,6 +30,7 @@
   .txt { flex:1; min-width:0; }
   .txt b { display:block; font-size:19px; line-height:1.25; }
   .txt span { display:block; color:var(--dim); font-size:14px; margin-top:3px; }
+  .txt span.date { color:var(--ink); font-size:15px; }
   a.topic.gone { opacity:.45; pointer-events:none; }
   a.topic.gone .go { background:var(--bg); color:var(--dim); }
   .note { color:var(--dim); font-size:13px; margin-top:22px; }
@@ -46,9 +47,11 @@
 <script>
 // One entry per briefing player. "id" is the short name its key travels under in this page's link:
 // ".../#a=<key>&b=<key>". The part after # never reaches the server. Titles here are public plain text.
+// "color" is the colour of that briefing's own headline; without it the title is white, as in its player.
+// "date" is an optional line of plain text under the title (public, like the title); empty = no line.
 const TOPICS = [
-  { id: "a", title: "Meeting Munich, Media Markt", path: "../audio-notes/",   info: "5 parts · 6:50" },
-  { id: "b", title: "Beschreibung Candy Store",    path: "../audio-notes-2/", info: "3 parts · 3:11" }
+  { id: "a", title: "Meeting Munich, Media Markt", path: "../audio-notes/",   info: "5 parts · 6:50", date: "15.12." },
+  { id: "b", title: "Beschreibung Candy Store",    path: "../audio-notes-2/", info: "3 parts · 3:11", color: "#e5505c", date: "19.12." }
 ];
 const STORE = "brf-home-keys";
 
@@ -79,10 +82,12 @@ TOPICS.forEach(t => {
   a.href = t.path + (keys[t.id] ? "#k=" + encodeURIComponent(keys[t.id]) : "");
   const go = document.createElement("div"); go.className = "go"; go.textContent = "\u25B6";
   const txt = document.createElement("div"); txt.className = "txt";
-  const b = document.createElement("b"); b.textContent = t.title;
+  const b = document.createElement("b"); b.textContent = t.title; if (t.color) b.style.color = t.color;
   const info = document.createElement("span"); info.textContent = t.info;
   const exp = document.createElement("span"); exp.textContent = "\u00A0";
-  txt.append(b, info, exp); a.append(go, txt); list.appendChild(a);
+  txt.append(b);
+  if (t.date) { const d = document.createElement("span"); d.className = "date"; d.textContent = t.date; txt.append(d); }
+  txt.append(info, exp); a.append(go, txt); list.appendChild(a);
   check(t, a, exp);
 });
 
